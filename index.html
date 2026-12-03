@@ -762,7 +762,8 @@
           life,
           hitTargets: new Set(),
           hitEnemies: new Set(),
-          stunnedCount: 0
+          stunnedCount: 0,
+          comboAwarded: false
         };
         shockwaves.push(wave);
         player.scaleTargetX = 1.4;
@@ -823,23 +824,26 @@
           }
           landedHit = true;
 
-          if (wave.stunnedCount >= 2) {
-            const count = wave.stunnedCount;
-            comboMultiplier = Math.min(4, count);
-            comboTimer = 2.2;
-            const bonus = count === 2 ? 100 : count === 3 ? 200 : 300;
-            addScore(bonus);
-            const label = count === 2 ? "2x STUN!" : count === 3 ? "3x STUN!" : "MEGA SLAM!";
-            showFloatingText(wave.x, wave.y - 42, label, "#a9f6ff", 23);
-            showFloatingText(wave.x, wave.y - 18, `+${bonus}`, "#ffe18a", 17);
-            if (count === 2 || count === 3 || count === 4) playSfx("combo");
-          }
         }
         if (landedHit) {
           player.slamCooldown = 0;
           playSfx("stun");
           updateVitals();
         }
+      }
+
+      function awardWaveCombo(wave) {
+        if (wave.comboAwarded || wave.stunnedCount < 2) return;
+        wave.comboAwarded = true;
+        comboMultiplier = Math.min(4, wave.stunnedCount);
+        comboTimer = 2.2;
+        const bonus = wave.stunnedCount === 2 ? 100 : wave.stunnedCount === 3 ? 200 : 300;
+        const label = wave.stunnedCount === 2 ? "2x STUN!"
+          : wave.stunnedCount === 3 ? "3x STUN!" : "MEGA SLAM!";
+        addScore(bonus);
+        showFloatingText(wave.x, wave.y - 42, label, "#a9f6ff", 23);
+        showFloatingText(wave.x, wave.y - 18, `+${bonus}`, "#ffe18a", 17);
+        playSfx("combo");
       }
 
       function damagePlayer(enemy) {
@@ -1015,6 +1019,7 @@
             }
           }
           stunEnemies(wave);
+          if (wave.age >= wave.life) awardWaveCombo(wave);
         }
         shockwaves = shockwaves.filter((wave) => wave.age < wave.life);
         enemies = enemies.filter((enemy) => !enemy.dead);
