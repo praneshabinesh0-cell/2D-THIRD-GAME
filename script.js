@@ -32,6 +32,7 @@
       const keys = new Set();
       const pressed = new Set();
       let score = 0;
+      let highScore = 0;
       let startedAt = performance.now();
       let accumulator = 0;
       let lastFrame = 0;
@@ -617,6 +618,23 @@
       function addScore(points) {
         score = Math.max(0, score + points);
         scoreElement.textContent = String(score).padStart(2, "0");
+        if (score > highScore) {
+          highScore = score;
+          try {
+            window.localStorage.setItem("groundbreak.highScore", String(highScore));
+          } catch (error) {
+            console.warn("Could not save the Groundbreak high score.", error);
+          }
+        }
+      }
+
+      function loadHighScore() {
+        try {
+          const storedScore = Number(window.localStorage.getItem("groundbreak.highScore"));
+          if (Number.isFinite(storedScore) && storedScore >= 0) highScore = Math.floor(storedScore);
+        } catch (error) {
+          console.warn("Could not load the Groundbreak high score.", error);
+        }
       }
 
       function defeatEnemy(enemy, points, color) {
@@ -1270,9 +1288,12 @@
           ctx.fillStyle = "#c5d5e9";
           ctx.font = "600 18px system-ui, sans-serif";
           ctx.fillText(`FINAL SCORE  ${String(score).padStart(5, "0")}     WAVE  ${waveManager.wave}`, WIDTH / 2, 303);
+          ctx.fillStyle = "#9eb2cc";
+          ctx.font = "500 13px system-ui, sans-serif";
+          ctx.fillText(`BEST SCORE  ${String(highScore).padStart(5, "0")}`, WIDTH / 2, 327);
           ctx.fillStyle = "#7de8ff";
           ctx.font = "700 14px system-ui, sans-serif";
-          ctx.fillText("PRESS R OR ENTER TO PLAY AGAIN", WIDTH / 2, 350);
+          ctx.fillText("PRESS R OR ENTER TO PLAY AGAIN", WIDTH / 2, 365);
         }
         ctx.restore();
       }
@@ -1396,6 +1417,7 @@
         canvas.focus();
       });
 
+      loadHighScore();
       resetGame();
       gameState = GameState.MENU;
       canvas.addEventListener("click", () => {
