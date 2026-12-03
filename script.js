@@ -61,7 +61,8 @@
         slamStartY: 0, dropThroughUntil: 0,
         facing: 1, coyoteTime: 0, animationTime: 0,
         slamWindup: 0, slamCooldown: 0, iFrames: 0, health: maxHealth,
-        scaleX: 1, scaleY: 1, scaleTargetX: 1, scaleTargetY: 1, scaleTimer: 0
+        scaleX: 1, scaleY: 1, scaleTargetX: 1, scaleTargetY: 1, scaleTimer: 0,
+        jumpBuffer: 0
       };
 
       const stars = Array.from({ length: 68 }, (_, index) => ({
@@ -382,6 +383,7 @@
         player.scaleTargetX = 1;
         player.scaleTargetY = 1;
         player.scaleTimer = 0;
+        player.jumpBuffer = 0;
         targets = makeTargets();
         shockwaves = [];
         particles = [];
@@ -508,6 +510,7 @@
         player.groundPlatform = null;
         player.coyoteTime = 0;
         player.jumpTime = 0;
+        player.jumpBuffer = 0;
         player.state = "normal";
         player.scaleTargetX = 0.78;
         player.scaleTargetY = 1.24;
@@ -700,6 +703,7 @@
       function update(dt, now) {
         if (gameState !== GameState.PLAYING) return;
         player.animationTime += dt;
+        player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
         player.slamCooldown = Math.max(0, player.slamCooldown - dt);
         player.iFrames = Math.max(0, player.iFrames - dt);
         if (comboTimer > 0) {
@@ -739,7 +743,8 @@
           }
         }
 
-        if (justPressed("jump") && (player.grounded || player.coyoteTime > 0) &&
+        if (justPressed("jump")) player.jumpBuffer = 0.12;
+        if (player.jumpBuffer > 0 && (player.grounded || player.coyoteTime > 0) &&
             player.state === "normal") {
           beginJump();
         }
