@@ -20,5 +20,6 @@ Open `index.html` in a modern browser. Keep `index.html`, `style.css`, and `scri
 | Toggle sound | `M` |
 
 On touch devices, use the on-screen arrows, jump, and slam buttons.
+Standard gamepads can move with the left stick or D-pad, jump with A / the top button, slam with B / the right button or Down, and pause with Start.
 
 Build height with jumps, then slam near enemies to stun them. Touch stunned enemies to score, collect the glowing orbs, and survive increasingly difficult waves. Shielded enemies must be stunned before you can safely touch them; flyers are only affected by high-altitude slams.

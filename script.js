@@ -33,6 +33,9 @@
       const pressed = new Set();
       const touchKeys = new Set();
       const touchPressed = new Set();
+      const gamepadDown = new Set();
+      let previousGamepadDown = new Set();
+      const gamepadPressed = new Set();
       let score = 0;
       let highScore = 0;
       let startedAt = performance.now();
@@ -364,6 +367,9 @@
         pressed.clear();
         touchKeys.clear();
         touchPressed.clear();
+        gamepadDown.clear();
+        previousGamepadDown.clear();
+        gamepadPressed.clear();
         score = 0;
         scoreElement.textContent = "00";
         player.x = 466;
@@ -503,11 +509,41 @@
 
       function isDown(action) {
         return keyMap[action].some((code) => keys.has(code)) ||
-          keyMap[action].some((code) => touchKeys.has(code));
+          keyMap[action].some((code) => touchKeys.has(code)) || gamepadDown.has(action);
       }
 
       function justPressed(action) {
-        return keyMap[action].some((code) => pressed.has(code)) || touchPressed.has(action);
+        return keyMap[action].some((code) => pressed.has(code)) ||
+          touchPressed.has(action) || gamepadPressed.has(action);
+      }
+
+      function pollGamepad() {
+        gamepadPressed.clear();
+        const pad = navigator.getGamepads
+          ? Array.from(navigator.getGamepads()).find((candidate) => candidate && candidate.connected)
+          : null;
+        const current = new Set();
+        if (pad) {
+          const horizontal = pad.axes[0] || 0;
+          const vertical = pad.axes[1] || 0;
+          if (horizontal < -0.35 || pad.buttons[14] && pad.buttons[14].pressed) current.add("left");
+          if (horizontal > 0.35 || pad.buttons[15] && pad.buttons[15].pressed) current.add("right");
+          if (pad.buttons[0] && pad.buttons[0].pressed || pad.buttons[12] && pad.buttons[12].pressed) current.add("jump");
+          if (vertical > 0.55 || pad.buttons[1] && pad.buttons[1].pressed || pad.buttons[13] && pad.buttons[13].pressed) current.add("down");
+          if (pad.buttons[9] && pad.buttons[9].pressed) current.add("pause");
+        }
+        for (const action of current) {
+          if (!previousGamepadDown.has(action)) gamepadPressed.add(action);
+          gamepadDown.add(action);
+        }
+        if (previousGamepadDown.has("jump") && !current.has("jump") && player.vy < 0) {
+          player.vy *= 0.48;
+          player.jumpTime = 0.16;
+        }
+        for (const action of [...gamepadDown]) {
+          if (!current.has(action)) gamepadDown.delete(action);
+        }
+        previousGamepadDown = current;
       }
 
       function beginJump() {
@@ -905,6 +941,7 @@
         updateVitals();
         pressed.clear();
         touchPressed.clear();
+        gamepadPressed.clear();
       }
 
       function roundedRect(x, y, width, height, radius) {
@@ -1342,6 +1379,12 @@
         if (!lastFrame) lastFrame = timestamp;
         const frameTime = Math.min((timestamp - lastFrame) / 1000, 0.05);
         lastFrame = timestamp;
+        pollGamepad();
+        if (gamepadPressed.has("pause")) {
+          if (gameState === GameState.MENU || gameState === GameState.GAMEOVER) startGame();
+          else togglePause();
+          gamepadPressed.clear();
+        }
         if (gameState === GameState.PLAYING) {
           if (hitStopTimer > 0) {
             hitStopTimer = Math.max(0, hitStopTimer - frameTime);
