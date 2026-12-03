@@ -8,6 +8,8 @@
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const scoreElement = document.getElementById("score");
       const soundToggle = document.getElementById("sound-toggle");
+      const fullscreenToggle = document.getElementById("fullscreen-toggle");
+      const canvasFrame = document.querySelector(".canvas-frame");
       const stateElement = document.getElementById("state-label");
       const waveElement = document.getElementById("wave-label");
       const energyElement = document.getElementById("energy-fill");
@@ -472,6 +474,26 @@
           console.warn("Could not load the Groundbreak sound preference.", error);
         }
         updateSoundControl();
+      }
+
+      function updateFullscreenControl() {
+        const isFullscreen = document.fullscreenElement === canvasFrame;
+        fullscreenToggle.textContent = isFullscreen ? "Exit Fullscreen" : "Fullscreen";
+        fullscreenToggle.setAttribute("aria-pressed", String(isFullscreen));
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (document.fullscreenElement === canvasFrame) {
+            await document.exitFullscreen();
+          } else if (canvasFrame.requestFullscreen) {
+            await canvasFrame.requestFullscreen();
+          } else {
+            throw new Error("Fullscreen is not supported by this browser.");
+          }
+        } catch (error) {
+          console.error("Could not change fullscreen mode.", error);
+        }
       }
 
       function playTone(startFrequency, endFrequency, duration, type, delay, volume) {
@@ -1523,6 +1545,8 @@
         canvas.focus();
       });
       soundToggle.addEventListener("click", toggleAudio);
+      fullscreenToggle.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", updateFullscreenControl);
 
       loadHighScore();
       loadAudioPreference();

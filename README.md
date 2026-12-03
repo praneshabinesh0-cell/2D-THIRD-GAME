@@ -19,6 +19,7 @@ Open `index.html` in a modern browser. Keep `index.html`, `style.css`, and `scri
 | Restart | `R` |
 | Toggle sound | `M` |
 
+Use the **Fullscreen** button below the arena for an expanded view.
 On touch devices, use the on-screen arrows, jump, and slam buttons.
 Standard gamepads can move with the left stick or D-pad, jump with A / the top button, slam with B / the right button or Down, and pause with Start.
 Sound can also be toggled with the button below the arena; the game remembers this preference in the current browser.
