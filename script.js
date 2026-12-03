@@ -1,6 +1,7 @@
 "use strict";
 
     (() => {
+      const GameRules = window.GroundbreakRules;
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
@@ -681,7 +682,7 @@
       function defeatEnemy(enemy, points, color) {
         if (enemy.dead) return;
         enemy.dead = true;
-        const awardedPoints = Math.round(points * comboMultiplier);
+        const awardedPoints = GameRules.scoreFor(points, comboMultiplier);
         addScore(awardedPoints);
         showFloatingText(enemy.x + enemy.width / 2, enemy.y, `+${awardedPoints}`, "#ffe18a", 19);
         burst(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, 18, color, 185);
@@ -720,16 +721,15 @@
       }
 
       function awardWaveCombo(wave) {
-        if (wave.comboAwarded || wave.stunnedCount < 2) return;
+        if (wave.comboAwarded) return;
+        const combo = GameRules.comboFor(wave.stunnedCount);
+        if (!combo) return;
         wave.comboAwarded = true;
-        comboMultiplier = Math.min(4, wave.stunnedCount);
+        comboMultiplier = combo.multiplier;
         comboTimer = 2.2;
-        const bonus = wave.stunnedCount === 2 ? 100 : wave.stunnedCount === 3 ? 200 : 300;
-        const label = wave.stunnedCount === 2 ? "2x STUN!"
-          : wave.stunnedCount === 3 ? "3x STUN!" : "MEGA SLAM!";
-        addScore(bonus);
-        showFloatingText(wave.x, wave.y - 42, label, "#a9f6ff", 23);
-        showFloatingText(wave.x, wave.y - 18, `+${bonus}`, "#ffe18a", 17);
+        addScore(combo.bonus);
+        showFloatingText(wave.x, wave.y - 42, combo.label, "#a9f6ff", 23);
+        showFloatingText(wave.x, wave.y - 18, `+${combo.bonus}`, "#ffe18a", 17);
         playSfx("combo");
       }
 
@@ -843,9 +843,7 @@
 
         for (const enemy of enemies) {
           if (enemy.dead) continue;
-          const overlapsX = player.x + player.width > enemy.x && player.x < enemy.x + enemy.width;
-          const overlapsY = player.y + player.height > enemy.y && player.y < enemy.y + enemy.height;
-          if (!overlapsX || !overlapsY) continue;
+          if (!GameRules.overlapsAabb(player, enemy)) continue;
 
           const headStomp = player.state === "slamming" &&
             oldBottom <= enemy.y + 9 && player.y + player.height >= enemy.y;
