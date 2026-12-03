@@ -619,8 +619,9 @@
       function defeatEnemy(enemy, points, color) {
         if (enemy.dead) return;
         enemy.dead = true;
-        addScore(points);
-        showFloatingText(enemy.x + enemy.width / 2, enemy.y, `+${points}`, "#ffe18a", 19);
+        const awardedPoints = Math.round(points * comboMultiplier);
+        addScore(awardedPoints);
+        showFloatingText(enemy.x + enemy.width / 2, enemy.y, `+${awardedPoints}`, "#ffe18a", 19);
         burst(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, 18, color, 185);
         shakeIntensity = Math.max(shakeIntensity, 4);
         triggerHitStop(0.04);
