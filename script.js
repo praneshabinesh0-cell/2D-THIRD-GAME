@@ -6,6 +6,7 @@
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
       const scoreElement = document.getElementById("score");
+      const soundToggle = document.getElementById("sound-toggle");
       const stateElement = document.getElementById("state-label");
       const waveElement = document.getElementById("wave-label");
       const energyElement = document.getElementById("energy-fill");
@@ -444,6 +445,32 @@
         }
         if (!audioContext) audioContext = new AudioContextClass();
         if (audioContext.state === "suspended") audioContext.resume();
+      }
+
+      function updateSoundControl() {
+        soundToggle.textContent = `Sound: ${audioEnabled ? "On" : "Off"}`;
+        soundToggle.setAttribute("aria-pressed", String(audioEnabled));
+        soundToggle.setAttribute("aria-label", audioEnabled ? "Mute game sound" : "Enable game sound");
+      }
+
+      function toggleAudio() {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) ensureAudio();
+        try {
+          window.localStorage.setItem("groundbreak.soundEnabled", String(audioEnabled));
+        } catch (error) {
+          console.warn("Could not save the Groundbreak sound preference.", error);
+        }
+        updateSoundControl();
+      }
+
+      function loadAudioPreference() {
+        try {
+          audioEnabled = window.localStorage.getItem("groundbreak.soundEnabled") !== "false";
+        } catch (error) {
+          console.warn("Could not load the Groundbreak sound preference.", error);
+        }
+        updateSoundControl();
       }
 
       function playTone(startFrequency, endFrequency, duration, type, delay, volume) {
@@ -1425,8 +1452,7 @@
         } else if (event.code === "KeyP" || event.code === "Escape") {
           togglePause();
         } else if (event.code === "KeyM") {
-          audioEnabled = !audioEnabled;
-          if (audioEnabled) ensureAudio();
+          toggleAudio();
         } else {
           if (!keys.has(event.code)) pressed.add(event.code);
           keys.add(event.code);
@@ -1494,8 +1520,10 @@
         startGame();
         canvas.focus();
       });
+      soundToggle.addEventListener("click", toggleAudio);
 
       loadHighScore();
+      loadAudioPreference();
       resetGame();
       gameState = GameState.MENU;
       canvas.addEventListener("click", () => {

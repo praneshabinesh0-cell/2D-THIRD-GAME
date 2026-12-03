@@ -106,7 +106,8 @@
       font-weight: 700;
     }
 
-    #reset {
+    #reset,
+    #sound-toggle {
       padding: 7px 11px;
       border: 1px solid rgba(141, 167, 204, .17);
       border-radius: 8px;
@@ -116,8 +117,10 @@
       cursor: pointer;
     }
 
-    #reset:hover { border-color: rgba(98, 220, 255, .5); color: #e8f8ff; }
-    #reset:focus-visible { outline: 2px solid #74e6ff; outline-offset: 3px; }
+    #reset:hover,
+    #sound-toggle:hover { border-color: rgba(98, 220, 255, .5); color: #e8f8ff; }
+    #reset:focus-visible,
+    #sound-toggle:focus-visible { outline: 2px solid #74e6ff; outline-offset: 3px; }
 
     @media (max-width: 640px) {
       body { padding: 16px 10px; }
