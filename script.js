@@ -1381,6 +1381,16 @@
         if (gameState === GameState.PLAYING) gameState = GameState.PAUSED;
       });
 
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && gameState === GameState.PLAYING) {
+          gameState = GameState.PAUSED;
+          keys.clear();
+          pressed.clear();
+          accumulator = 0;
+          hitStopTimer = 0;
+        }
+      });
+
       document.getElementById("reset").addEventListener("click", () => {
         startGame();
         canvas.focus();
