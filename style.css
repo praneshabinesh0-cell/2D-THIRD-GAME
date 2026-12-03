@@ -66,6 +66,8 @@
       box-shadow: 0 22px 80px rgba(0, 0, 0, .45), 0 0 36px rgba(49, 118, 190, .08);
     }
 
+    .touch-controls { display: none; }
+
     canvas {
       display: block;
       width: 100%;
@@ -126,4 +128,46 @@
       .canvas-frame { border-radius: 10px; }
       .footer { align-items: flex-start; flex-direction: column; }
       .controls { gap: 5px; }
+    }
+
+    @media (pointer: coarse), (max-width: 760px) {
+      .touch-controls {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        pointer-events: none;
+        touch-action: none;
+      }
+
+      .touch-group { display: flex; gap: 8px; pointer-events: auto; }
+
+      .touch-button {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(135, 205, 239, .48);
+        border-radius: 15px;
+        background: rgba(8, 17, 31, .76);
+        color: #d7f4ff;
+        font: 700 20px system-ui, sans-serif;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .22);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .touch-button:active,
+      .touch-button.is-pressed {
+        border-color: #82eaff;
+        background: rgba(42, 123, 153, .78);
+        transform: translateY(2px);
+      }
+
+      .touch-button[data-action="jump"] { color: #a4f5ff; }
+      .touch-button[data-action="down"] { color: #ffd58a; }
     }

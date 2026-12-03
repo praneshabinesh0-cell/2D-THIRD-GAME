@@ -19,4 +19,6 @@ Open `index.html` in a modern browser. Keep `index.html`, `style.css`, and `scri
 | Restart | `R` |
 | Toggle sound | `M` |
 
+On touch devices, use the on-screen arrows, jump, and slam buttons.
+
 Build height with jumps, then slam near enemies to stun them. Touch stunned enemies to score, collect the glowing orbs, and survive increasingly difficult waves. Shielded enemies must be stunned before you can safely touch them; flyers are only affected by high-altitude slams.

@@ -31,6 +31,8 @@
       };
       const keys = new Set();
       const pressed = new Set();
+      const touchKeys = new Set();
+      const touchPressed = new Set();
       let score = 0;
       let highScore = 0;
       let startedAt = performance.now();
@@ -360,6 +362,8 @@
       function resetGame() {
         keys.clear();
         pressed.clear();
+        touchKeys.clear();
+        touchPressed.clear();
         score = 0;
         scoreElement.textContent = "00";
         player.x = 466;
@@ -498,11 +502,12 @@
       }
 
       function isDown(action) {
-        return keyMap[action].some((code) => keys.has(code));
+        return keyMap[action].some((code) => keys.has(code)) ||
+          keyMap[action].some((code) => touchKeys.has(code));
       }
 
       function justPressed(action) {
-        return keyMap[action].some((code) => pressed.has(code));
+        return keyMap[action].some((code) => pressed.has(code)) || touchPressed.has(action);
       }
 
       function beginJump() {
@@ -899,6 +904,7 @@
         }
         updateVitals();
         pressed.clear();
+        touchPressed.clear();
       }
 
       function roundedRect(x, y, width, height, radius) {
@@ -1396,9 +1402,40 @@
         }
       });
 
+      const touchCodes = { left: "KeyA", right: "KeyD", jump: "Space", down: "ArrowDown" };
+      for (const button of document.querySelectorAll(".touch-button")) {
+        const action = button.dataset.action;
+        const code = touchCodes[action];
+        if (!code) continue;
+
+        button.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          touchKeys.add(code);
+          touchPressed.add(action);
+          button.classList.add("is-pressed");
+          canvas.focus({ preventScroll: true });
+        });
+
+        const release = (event) => {
+          event.preventDefault();
+          touchKeys.delete(code);
+          button.classList.remove("is-pressed");
+          if (action === "jump" && player.vy < 0) {
+            player.vy *= 0.48;
+            player.jumpTime = 0.16;
+          }
+        };
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      }
+
       window.addEventListener("blur", () => {
         keys.clear();
         pressed.clear();
+        touchKeys.clear();
+        touchPressed.clear();
         if (gameState === GameState.PLAYING) gameState = GameState.PAUSED;
       });
 
