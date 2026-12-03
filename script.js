@@ -1282,6 +1282,40 @@
         ctx.restore();
       }
 
+      function drawWaveStatus() {
+        if (gameState !== GameState.PLAYING) return;
+        let message = "";
+        if (waveManager.warning > 0) {
+          const archetype = waveManager.queue[0];
+          const seconds = Math.max(0, Math.ceil(waveManager.warning * 10) / 10);
+          message = `${archetype.toUpperCase()} INCOMING  ·  ${seconds.toFixed(1)}s`;
+        } else if (waveManager.queue.length > 0) {
+          const seconds = Math.max(0, Math.ceil(waveManager.spawnDelay * 10) / 10);
+          message = `${enemies.length} ACTIVE  ·  NEXT SPAWN ${seconds.toFixed(1)}s`;
+        } else if (enemies.length > 0) {
+          message = `${enemies.length} ${enemies.length === 1 ? "ENEMY" : "ENEMIES"} REMAINING`;
+        } else if (waveManager.intermission > 0) {
+          const seconds = Math.max(0, 1.6 - waveManager.intermission);
+          message = `WAVE CLEAR  ·  NEXT WAVE ${seconds.toFixed(1)}s`;
+        }
+        if (!message) return;
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.font = "700 11px system-ui, sans-serif";
+        const width = Math.min(300, ctx.measureText(message).width + 28);
+        roundedRect((WIDTH - width) / 2, 84, width, 25, 8);
+        ctx.fillStyle = waveManager.warning > 0
+          ? "rgba(91, 28, 51, .85)" : "rgba(8, 17, 31, .76)";
+        ctx.fill();
+        ctx.strokeStyle = waveManager.warning > 0
+          ? "rgba(255, 115, 145, .55)" : "rgba(119, 164, 208, .25)";
+        ctx.stroke();
+        ctx.fillStyle = waveManager.warning > 0 ? "#ffb2c2" : "#b5c8df";
+        ctx.fillText(message, WIDTH / 2, 101);
+        ctx.restore();
+      }
+
       function drawCanvasHUD() {
         ctx.save();
         roundedRect(12, 12, WIDTH - 24, 62, 11);
@@ -1406,6 +1440,7 @@
         drawParticles();
         drawPlayer(time);
         drawCallout();
+        drawWaveStatus();
         ctx.restore();
 
         drawGameOverlay();
