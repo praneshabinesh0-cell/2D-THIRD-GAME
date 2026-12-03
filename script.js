@@ -5,6 +5,7 @@
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const scoreElement = document.getElementById("score");
       const soundToggle = document.getElementById("sound-toggle");
       const stateElement = document.getElementById("state-label");
@@ -1367,8 +1368,9 @@
       }
 
       function render(time) {
-        const shakeX = shakeIntensity > 0 ? Math.sin(time * 0.083) * shakeIntensity : 0;
-        const shakeY = shakeIntensity > 0 ? Math.cos(time * 0.097) * shakeIntensity * 0.55 : 0;
+        const cameraShake = reducedMotion.matches ? 0 : shakeIntensity;
+        const shakeX = cameraShake > 0 ? Math.sin(time * 0.083) * cameraShake : 0;
+        const shakeY = cameraShake > 0 ? Math.cos(time * 0.097) * cameraShake * 0.55 : 0;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, WIDTH, HEIGHT);
         ctx.save();

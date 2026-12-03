@@ -174,3 +174,12 @@
       .touch-button[data-action="jump"] { color: #a4f5ff; }
       .touch-button[data-action="down"] { color: #ffd58a; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .touch-button,
+      #reset,
+      #sound-toggle {
+        scroll-behavior: auto;
+        transition-duration: 0.01ms;
+      }
+    }
