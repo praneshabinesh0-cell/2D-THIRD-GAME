@@ -1522,6 +1522,11 @@
         button.addEventListener("lostpointercapture", release);
       }
 
+      document.querySelector(".touch-pause").addEventListener("click", (event) => {
+        event.stopPropagation();
+        togglePause();
+      });
+
       window.addEventListener("blur", () => {
         keys.clear();
         pressed.clear();

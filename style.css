@@ -151,6 +151,15 @@
 
       .touch-group { display: flex; gap: 8px; pointer-events: auto; }
 
+      .touch-pause {
+        position: absolute;
+        right: 0;
+        bottom: 66px;
+        width: 46px;
+        height: 46px;
+        font-size: 15px;
+      }
+
       .touch-button {
         width: 54px;
         height: 54px;
