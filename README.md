@@ -1,0 +1,22 @@
+# Groundbreak
+
+Groundbreak is a single-player HTML canvas platformer. It has no build step or external runtime dependencies.
+
+## Run
+
+Open `index.html` in a modern browser. Keep `index.html`, `style.css`, and `script.js` together in the same folder.
+
+## Controls
+
+| Action | Controls |
+| --- | --- |
+| Move | `A` / `D` or Left / Right |
+| Jump | `W`, `Space`, or Up |
+| Slam while airborne | `S` or Down |
+| Drop through a platform | `S` or Down while standing on a raised platform |
+| Start or resume | `Enter` |
+| Pause | `P` or `Escape` |
+| Restart | `R` |
+| Toggle sound | `M` |
+
+Build height with jumps, then slam near enemies to stun them. Touch stunned enemies to score, collect the glowing orbs, and survive increasingly difficult waves. Shielded enemies must be stunned before you can safely touch them; flyers are only affected by high-altitude slams.
